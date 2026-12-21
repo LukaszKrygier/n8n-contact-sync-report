@@ -246,7 +246,7 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.2,
       "position": [
-        1936,
+        1968,
         -480
       ],
       "id": "25dc8ce8-03be-449e-869b-643b2df4e72c",
@@ -261,7 +261,7 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1.1,
       "position": [
-        2128,
+        2176,
         -480
       ],
       "id": "1721c228-1789-443e-93ff-21e05be9fc6f",
@@ -381,19 +381,6 @@
       ],
       "id": "54f37af2-dc39-4025-aa76-ce8e98fec45e",
       "name": "Mark Matching Contacts"
-    },
-    {
-      "parameters": {
-        "jsCode": "const rows = $input.all();\nconst issues = rows.filter(row => row.json.status !== 'matched');\n\nif (issues.length >= 1) {\n  return issues;\n}\n\nconst result = {\n  status: 'no_issues',\n  reason: 'No issues found'\n};\n\nreturn [{json: result}];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1760,
-        -480
-      ],
-      "id": "21f97e39-d923-4204-80ce-052b6fc50fa6",
-      "name": "Code in JavaScript"
     },
     {
       "parameters": {
@@ -651,6 +638,19 @@
       ],
       "id": "069a9204-c7f5-4939-a9fc-f74607788e04",
       "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst issues = rows.filter(row => row.json.status !== 'matched');\n\nif (issues.length >= 1) {\n  return issues;\n}\n\nconst result = {\n  status: 'no_issues',\n  reason: 'No issues found'\n};\n\nreturn [{json: result}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -480
+      ],
+      "id": "21f97e39-d923-4204-80ce-052b6fc50fa6",
+      "name": "Filter Discrepancy Report Rows"
     }
   ],
   "pinData": {},
@@ -838,7 +838,7 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Filter Discrepancy Report Rows",
             "type": "main",
             "index": 0
           }
@@ -874,17 +874,6 @@
             "node": "Merge",
             "type": "main",
             "index": 1
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "Create Differences CSV",
-            "type": "main",
-            "index": 0
           }
         ]
       ]
@@ -981,6 +970,17 @@
           },
           {
             "node": "Fetch Existing DB Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Discrepancy Report Rows": {
+      "main": [
+        [
+          {
+            "node": "Create Differences CSV",
             "type": "main",
             "index": 0
           }

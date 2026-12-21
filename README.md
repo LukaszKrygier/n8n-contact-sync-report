@@ -1,69 +1,47 @@
 # Contact Sync & Report
 
-An n8n workflow that retrieves contacts from a REST API, checks them against an expected CSV file and synchronises valid records with PostgreSQL.
+An n8n automation that retrieves contacts from a REST API, compares them with an expected CSV file and synchronises valid records with PostgreSQL. It writes a CSV discrepancy report and sends Telegram notifications when an automatic execution fails.
 
-I built this as the first project in my automation portfolio to practise API integration, data validation, database operations, scheduled workflows and error handling. It was developed and tested on a self-hosted n8n instance running on Ubuntu with Docker and PostgreSQL.
+![Contact Sync & Report workflow in n8n](assets/workflow.png)
 
-## What it does
+## How it works
 
-- Fetches contacts from the JSONPlaceholder users API and maps them to a common structure.
-- Validates contact IDs, names, email addresses and company names.
-- Compares valid API contacts with an expected CSV dataset and saves a discrepancy report.
-- Inserts or updates valid contacts in PostgreSQL using their IDs as primary keys.
-- Generates an execution summary with inserted, updated, unchanged, total checked and rejected counts.
-- Retries failed API requests and stops on critical technical errors.
-- Sends Telegram notifications through a separate, reusable error workflow.
-- Supports manual runs and scheduled execution at 08:00, Monday to Friday (Europe/Berlin).
+1. Fetch contacts from the API and map them to four fields: ID, name, email and company.
+2. Validate the incoming contacts and record reasons for rejected records.
+3. Compare valid contacts with the expected CSV by ID. Report missing contacts, field differences and rejected records.
+4. Compare valid contacts with existing PostgreSQL records and insert or update them using UPSERT.
+5. Return an execution summary with inserted, updated, unchanged, total checked and rejected counts.
+
+The CSV is a reference for reporting, not a filter for database writes. All valid API contacts are passed to PostgreSQL, including unchanged contacts.
+
+Failed API requests are retried. Critical errors stop the execution, and a separate Global Error Handler sends a Telegram message when a registered automatic execution fails.
+
+The workflow can be run manually or scheduled for weekdays at 08:00 (Europe/Berlin).
 
 ## Technologies
 
-n8n, REST API, JSON, CSV, JavaScript, PostgreSQL, Docker, Ubuntu Server and Telegram Bot API.
-
-## Workflow
-
-```mermaid
-flowchart TD
-    T["Manual or scheduled trigger"] --> A["Fetch API contacts"]
-    T --> C["Read and prepare expected CSV"]
-    T --> D["Fetch existing DB contacts"]
-    A --> V["Prepare and validate contacts"]
-    V -->|Valid| X["Compare API and CSV by ID"]
-    C --> X
-    X --> R["Build and save CSV report"]
-    V -->|Rejected| I["Add validation reasons"]
-    I --> R
-    V -->|Valid| W["Wait for CSV and DB data"]
-    C --> W
-    D --> W
-    W --> B["Compare API and DB by ID"]
-    B --> U["UPSERT all valid contacts"]
-    U --> S["Execution summary"]
-    I -->|All rejected| S
-    F["Failed automatic execution"] --> E["Global Error Handler"]
-    E --> N["Telegram notification"]
-```
-
-The CSV comparison reports differences from the expected dataset. The database comparison identifies new, modified and unchanged contacts before UPSERT. These are separate checks: a CSV discrepancy does not prevent an otherwise valid contact from being stored.
+n8n, REST API, JavaScript, JSON, CSV, PostgreSQL, Docker and Telegram Bot API.
 
 ## Getting started
 
-1. Set up n8n, PostgreSQL and the required file directories.
-2. Create the `contact_sync` database and run [schema.sql](database/schema.sql).
-3. Import both workflow JSON files, configure credentials and register the error handler.
-4. Run the main workflow manually, then publish or activate it for scheduled runs.
+1. Set up n8n and create the PostgreSQL database using [schema.sql](database/schema.sql).
+2. Place the [expected contacts CSV](data/expected_contacts.csv) in the configured input directory and provide a writable report directory.
+3. Import the [main workflow](workflows/p01-contact-sync.json) and [Global Error Handler](workflows/global-error-handler.json).
+4. Configure the PostgreSQL and Telegram credentials and register the error handler.
+5. Test the main workflow manually before publishing or activating it for automatic execution.
 
-See [setup instructions](docs/setup.md) for the full configuration.
+Follow the [setup instructions](docs/setup.md) for the required paths, permissions and credential configuration.
+
+The included workflows are inactive on import, without credential bindings. They use the public JSONPlaceholder users API and example contact data. To use your own API, adjust the endpoint, field mapping and validation rules to match its response, and supply your own expected CSV.
 
 ## Example output
 
-The [example discrepancy report](examples/contact_differences.csv) shows contacts present in the API but missing from the expected CSV, and a contact present only in the CSV.
+The [example discrepancy report](examples/contact_differences.csv) shows seven contacts missing from the expected CSV and one contact missing from the valid API results.
 
-The execution summary classifies valid contacts against the database state read before UPSERT. All valid contacts are passed to UPSERT, including unchanged contacts. The summary describes detected data changes, not the number of SQL statements executed.
+The execution summary counts changes detected before the database write. These counts describe the data comparison, not the number of SQL statements executed.
 
 ## Documentation
 
-- [Architecture and limitations](docs/architecture.md)
 - [Setup and configuration](docs/setup.md)
-- [Testing](docs/testing.md)
-
-The exported workflows contain no live credentials. This project uses public demonstration data and is intended as a portfolio example, not a complete contact management system.
+- [Workflow architecture and limitations](docs/architecture.md)
+- [Testing and verification](docs/testing.md)

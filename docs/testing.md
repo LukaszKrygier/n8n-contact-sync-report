@@ -1,6 +1,6 @@
 # Testing
 
-The following scenarios were tested during development on a self-hosted n8n instance. These were practical workflow execution tests, not an automated test suite. No additional test results are claimed here.
+The following scenarios were tested by running the workflow on a self-hosted n8n instance. These are manual workflow checks, not an automated test suite.
 
 | Scenario | What was checked |
 | --- | --- |
@@ -22,7 +22,7 @@ The following scenarios were tested during development on a self-hosted n8n inst
 | Automatic Telegram error notification | A failed automatic execution triggers the configured Telegram notification. |
 | Successful scheduled execution | The workflow runs on its configured schedule. |
 
-## Reproducing a normal run
+## Check a normal run
 
 Use the supplied expected CSV, the configured API endpoint and a test database. Run the workflow manually and inspect the output of the summary node, the report file and the database:
 
@@ -34,6 +34,6 @@ ORDER BY id;
 
 Run the same input again to check that unchanged contacts are classified correctly and no duplicate IDs are created.
 
-The [sample report](../examples/contact_differences.csv) is from a successful execution. It is an example of the report format, not a record of all the tests above.
+The [sample report](../examples/contact_differences.csv) is from a successful execution and shows the report format.
 
-For failure scenarios, use a test instance or temporary test configuration. Restore the original settings after testing. Test Telegram alerts through an automatic execution with the Global Error Handler registered; a manual execution will not automatically invoke it.
+Use a test instance or temporary configuration for failure checks, then restore the original settings. To test Telegram alerts, register the Global Error Handler and run an automatic execution. Manual executions do not invoke it automatically.
