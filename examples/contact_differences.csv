@@ -1,0 +1,9 @@
+id,name,email,company,status
+4,Patricia Lebsack,Julianne.OConner@kory.org,Robel-Corkery,missing_from_expected_csv
+5,Chelsey Dietrich,Lucio_Hettinger@annie.ca,Keebler LLC,missing_from_expected_csv
+6,Mrs. Dennis Schulist,Karley_Dach@jasper.info,Considine-Lockman,missing_from_expected_csv
+7,Kurtis Weissnat,Telly.Hoeger@billy.biz,Johns Group,missing_from_expected_csv
+8,Nicholas Runolfsdottir V,Sherwood@rosamond.me,Abernathy Group,missing_from_expected_csv
+9,Glenna Reichert,Chaim_McDermott@dana.io,Yost and Sons,missing_from_expected_csv
+10,Clementina DuBuque,Rey.Padberg@karina.biz,Hoeger LLC,missing_from_expected_csv
+99,Test Contact,test.contact@example.com,Example Company,missing_from_valid_api_contacts

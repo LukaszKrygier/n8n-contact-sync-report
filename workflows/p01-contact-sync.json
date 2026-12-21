@@ -1,0 +1,1002 @@
+{
+  "name": "P01 – Contact Sync & Report",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -768,
+        96
+      ],
+      "id": "6e9331b7-adb7-4f82-8a66-f74d3cfc1521",
+      "name": "Start Manually",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "url": "https://jsonplaceholder.typicode.com/users",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -304,
+        112
+      ],
+      "id": "749907f2-ea5f-496a-9c0b-ade0e56ed82f",
+      "name": "Fetch API Contacts",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4139d89b-6bb0-44ab-a260-7839fb7a9f34",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "2a756a26-dfeb-422c-bcb3-32af9b2fb141",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "3af951ca-1992-4aef-9764-0f77e3da74ba",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "29cb8362-71e5-4600-b8f9-db4fbb1b3c44",
+              "name": "company",
+              "value": "={{ $json.company.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -96,
+        112
+      ],
+      "id": "08aa8ee0-a0ca-42b5-908f-53b4753314c8",
+      "name": "Prepare API Contacs"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e7e48974-b68f-4f01-9fd1-3f64b0839a00",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "7b6060d7-a444-42eb-9aa1-debc2042ed07",
+              "leftValue": "={{ ($json.name ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f0b049cd-f04a-4d2b-8490-189d27164b7c",
+              "leftValue": "={{ ($json.email ?? '').trim() }}",
+              "rightValue": "=^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "7a82d260-307c-423e-b1c6-84b43635d432",
+              "leftValue": "={{ ($json.company ?? '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        112,
+        112
+      ],
+      "id": "8f12ff2b-9d22-45b3-a32f-547a6704d5ed",
+      "name": "Validate API Contacts"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/node/.n8n-files/p01/expected_contacts.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        -304,
+        -288
+      ],
+      "id": "d047cbbb-f7a5-462e-8c1a-6f4c26d8b10a",
+      "name": "Read Expected Contacts CSV",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        96
+      ],
+      "id": "72b05392-b400-48ea-8fc2-10eb2a98b8b6",
+      "name": "Parse Expected Contacts CSV"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4139c41c-1bee-41ba-bc70-4106fd0cfcd1",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "7dc5ae06-1d65-47f1-b048-a9bed57c5a92",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "70f9dbcd-3b26-451e-9054-91dee3aaf6a8",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "f506ba4d-0de6-4054-bb7f-cb74a40d7df9",
+              "name": "company",
+              "value": "={{ $json.company }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        864,
+        96
+      ],
+      "id": "478f421b-0b02-412d-a541-0064eaaa4169",
+      "name": "Prepare Expected Contacts"
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "id",
+              "field2": "id"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        -624
+      ],
+      "id": "e4d9c95b-fb81-4655-9ddf-6e08ec2f69f1",
+      "name": "Compare API and Expected Contacts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const contacts = $input.all();\nconst reportRows = [];\n\nfor (const item of contacts) {\n  \n  const contact = item.json;\n  const fields = Object.keys(contact.different);\n\n  for (const field of fields) {\n\n    const difference = contact.different[field];\n\n    const row = {\n      id: contact.keys.id,\n      status: 'difference',\n      field: field,\n      api_value: difference.inputA,\n      csv_value: difference.inputB\n    };\n\n    reportRows.push(row);\n  }\n}\n\nreturn reportRows;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        -480
+      ],
+      "id": "5ccec462-da3a-4645-9635-2a451db28123",
+      "name": "Build Difference Report Rows"
+    },
+    {
+      "parameters": {
+        "options": {
+          "fileName": "contact_differences.csv",
+          "headerRow": true
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1936,
+        -480
+      ],
+      "id": "25dc8ce8-03be-449e-869b-643b2df4e72c",
+      "name": "Create Differences CSV"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/node/.n8n-files/reports/contact_differences.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        2128,
+        -480
+      ],
+      "id": "1721c228-1789-443e-93ff-21e05be9fc6f",
+      "name": "Save Differences Report"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2f5b6ad-88a7-44d9-8334-4c2bcebc9306",
+              "name": "status",
+              "value": "invalid",
+              "type": "string"
+            },
+            {
+              "id": "bb0ac2ff-f50e-429b-b5c9-571b993298af",
+              "name": "reason",
+              "value": "={{ [ ($json.id ?? '') === '' ? 'Missing ID' : '', ($json.name ?? '').trim() === '' ? 'Missing name' : '', /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$/.test(($json.email ?? '').trim()) ? '' : 'Missing or invalid email', ($json.company ?? '').trim() === '' ? 'Missing company' : '' ].filter(message => message !== '').join('; ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        880,
+        352
+      ],
+      "id": "0c8663d1-c251-4c3c-99d3-0ab2655bb5b5",
+      "name": "Prepare Invalid Contacts"
+    },
+    {
+      "parameters": {
+        "numberInputs": 5
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1584,
+        -528
+      ],
+      "id": "452ac6c9-927a-4fb2-ba4f-29df8589a298",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58a7dee0-00e1-488d-9bce-bcf3c4a0726e",
+              "name": "status",
+              "value": "missing_from_expected_csv",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -800
+      ],
+      "id": "210adf40-b25b-4a9c-bf57-4309239574f0",
+      "name": "Prepare API Contacts"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "25a53420-c8b2-4664-9c6e-5572c7e03645",
+              "name": "status",
+              "value": "missing_from_valid_api_contacts",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -320
+      ],
+      "id": "68f5a1c1-d6de-4738-b004-d1d40aeb41aa",
+      "name": "Prepare CSV-Only Contacts"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3c3cba37-a7c9-4ad6-8f5c-8ce3b21b454a",
+              "name": "status",
+              "value": "matched",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1056,
+        -640
+      ],
+      "id": "54f37af2-dc39-4025-aa76-ce8e98fec45e",
+      "name": "Mark Matching Contacts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all();\nconst issues = rows.filter(row => row.json.status !== 'matched');\n\nif (issues.length >= 1) {\n  return issues;\n}\n\nconst result = {\n  status: 'no_issues',\n  reason: 'No issues found'\n};\n\nreturn [{json: result}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        -480
+      ],
+      "id": "21f97e39-d923-4204-80ce-052b6fc50fa6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        128,
+        320
+      ],
+      "id": "75ec762f-d9be-4fd9-849f-c4a16c21f801",
+      "name": "Wait for Expected Contacts"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "contacts",
+          "mode": "list",
+          "cachedResultName": "contacts"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        1088,
+        576
+      ],
+      "id": "b550792c-475e-4809-b04c-1a601b1d1ee9",
+      "name": "Upsert Valid Contacts"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "name"
+        },
+        "table": {
+          "__rl": true,
+          "value": "contacts",
+          "mode": "name"
+        },
+        "returnAll": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        -304,
+        480
+      ],
+      "id": "9ec6fdb1-0392-4146-b070-5c75067cd4d2",
+      "name": "Fetch Existing DB Contacts",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        400,
+        464
+      ],
+      "id": "ddefe34c-ca3c-4ac1-ad33-c262d54971e2",
+      "name": "Wait for DB Contacts"
+    },
+    {
+      "parameters": {
+        "jsCode": "const apiContacts = $('Validate API Contacts').all(0);\nconst dbContacts = $('Fetch Existing DB Contacts').all().filter(contact => contact.json.id !== undefined);\n\nconsole.log('API Contacts = ' + apiContacts.length);\nconsole.log('DB Contacts = ' + dbContacts.length);\n\nlet newContacts = 0;\nlet updatedContacts = 0;\nlet unchangedContacts = 0;\n\nfor (const apiContact of apiContacts) {\n\n  const dbContact = dbContacts.find(contact => contact.json.id === apiContact.json.id);\n\n  if (dbContact === undefined) {\n    \n    newContacts++;\n    \n  } else if (apiContact.json.name !== dbContact.json.name ||\n            apiContact.json.email !== dbContact.json.email ||\n            apiContact.json.company !== dbContact.json.company) {\n    \n      updatedContacts++;\n    \n  } else {\n    \n      unchangedContacts++;\n    \n  }\n}\n\nconst summary = {\n  \n  inserted: newContacts,\n  updated: updatedContacts,\n  unchanged: unchangedContacts\n  \n}\n\nconst contacts = apiContacts.map(contact => contact.json)\n\nconsole.log(summary);\n\nconsole.log('New Contacts: ' + newContacts);\nconsole.log('Updated Contacts: ' + updatedContacts);\nconsole.log('Unchanged Contacts: ' + unchangedContacts);\n\nreturn [{ json : {contacts, summary} }];\n//return apiContacts;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        464
+      ],
+      "id": "3bd84d92-2b1f-47e8-b75f-99ae06daa259",
+      "name": "Compare API and DB Contacts"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "contacts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        576
+      ],
+      "id": "28efa7ab-9ddb-4dfe-9d58-6ef6b5c02a35",
+      "name": "Extract Contacts for Upsert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1b62449-6945-4505-917b-586217048187",
+              "name": "inserted",
+              "value": "={{ $('Compare API and DB Contacts').isExecuted ? $('Compare API and DB Contacts').first().json.summary.inserted : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "c1d36d07-fd75-48e2-94e4-1994aef4495e",
+              "name": "updated",
+              "value": "={{ $('Compare API and DB Contacts').isExecuted ? $('Compare API and DB Contacts').first().json.summary.updated : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "5bbf56f1-957d-4a41-8ab8-0d90b2adcca2",
+              "name": "unchanged",
+              "value": "={{ $('Compare API and DB Contacts').isExecuted ? $('Compare API and DB Contacts').first().json.summary.unchanged : 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "05bd2ab8-9e52-4bfe-ab13-a3bd8664675d",
+              "name": "total_checked",
+              "value": "={{ $('Fetch API Contacts').all().length }}",
+              "type": "number"
+            },
+            {
+              "id": "ad140118-c0e6-406e-b3d6-049fbe2b7c42",
+              "name": "rejected",
+              "value": "={{ $('Validate API Contacts').all(1).length }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1312,
+        576
+      ],
+      "id": "43671acf-ca29-4210-b479-16d2f8d4d875",
+      "name": "Generate Execution Summary",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "faa4e597-62a4-49dd-bf6e-063303ddb83e",
+              "leftValue": "={{ $('Validate API Contacts').all(1).length }}",
+              "rightValue": "={{ $('Fetch API Contacts').all().length }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1088,
+        384
+      ],
+      "id": "98c89743-3984-4bfd-bc2f-5d65783c552a",
+      "name": "Check If All Contacts Invalid"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -768,
+        256
+      ],
+      "id": "069a9204-c7f5-4939-a9fc-f74607788e04",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start Manually": {
+      "main": [
+        [
+          {
+            "node": "Fetch API Contacts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Existing DB Contacts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Expected Contacts CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch API Contacts": {
+      "main": [
+        [
+          {
+            "node": "Prepare API Contacs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare API Contacs": {
+      "main": [
+        [
+          {
+            "node": "Validate API Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate API Contacts": {
+      "main": [
+        [
+          {
+            "node": "Compare API and Expected Contacts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Wait for Expected Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Invalid Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Expected Contacts CSV": {
+      "main": [
+        [
+          {
+            "node": "Parse Expected Contacts CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Expected Contacts CSV": {
+      "main": [
+        [
+          {
+            "node": "Prepare Expected Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Expected Contacts": {
+      "main": [
+        [
+          {
+            "node": "Compare API and Expected Contacts",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Wait for Expected Contacts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Compare API and Expected Contacts": {
+      "main": [
+        [
+          {
+            "node": "Prepare API Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Matching Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Difference Report Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare CSV-Only Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Difference Report Rows": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Create Differences CSV": {
+      "main": [
+        [
+          {
+            "node": "Save Differences Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Differences Report": {
+      "main": [
+        []
+      ]
+    },
+    "Prepare Invalid Contacts": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          },
+          {
+            "node": "Check If All Contacts Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare API Contacts": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare CSV-Only Contacts": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Mark Matching Contacts": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Create Differences CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for Expected Contacts": {
+      "main": [
+        [
+          {
+            "node": "Wait for DB Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert Valid Contacts": {
+      "main": [
+        [
+          {
+            "node": "Generate Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Existing DB Contacts": {
+      "main": [
+        [
+          {
+            "node": "Wait for DB Contacts",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Wait for DB Contacts": {
+      "main": [
+        [
+          {
+            "node": "Compare API and DB Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compare API and DB Contacts": {
+      "main": [
+        [
+          {
+            "node": "Extract Contacts for Upsert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Contacts for Upsert": {
+      "main": [
+        [
+          {
+            "node": "Upsert Valid Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If All Contacts Invalid": {
+      "main": [
+        [
+          {
+            "node": "Generate Execution Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Expected Contacts CSV",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch API Contacts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Existing DB Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "timezone": "Europe/Berlin"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
