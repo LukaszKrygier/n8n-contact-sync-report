@@ -1,0 +1,20 @@
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+*.local.json
+
+# Generated reports and execution data
+/reports/
+/executions/
+/n8n_data/
+*.log
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local bind-mount contents
+/n8n-files/
