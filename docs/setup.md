@@ -4,7 +4,7 @@ These instructions assume you have a running n8n instance and a PostgreSQL serve
 
 ## 1. Prepare PostgreSQL
 
-Create a database named `contact_sync` and run the [schema](../database/schema.sql):
+Create the PostgreSQL database `contact_sync` first. Then run [schema.sql](../database/schema.sql) against that database to create the `contacts` table:
 
 ```bash
 createdb -U YOUR_DB_USER contact_sync
@@ -13,7 +13,7 @@ psql -U YOUR_DB_USER -d contact_sync -f database/schema.sql
 
 Run the commands from the repository root with a user authorised to create databases and tables. If PostgreSQL runs in Docker, use a client in the database container or one that can connect to it.
 
-The schema creates `public.contacts` with an integer primary key and required text fields for name, email and company. Give the n8n database role permission to connect to the database, use the public schema and select, insert and update rows in the contacts table.
+The schema creates `public.contacts` inside the `contact_sync` database. It defines an integer primary key and required text fields for name, email and company. Give the n8n database role permission to connect to the database, use the public schema and select, insert and update rows in the contacts table.
 
 ## 2. Prepare file paths
 
@@ -80,6 +80,6 @@ Run the main workflow manually. Inspect the database rows, generated report and 
 
 Confirm the workflow timezone is Europe/Berlin and the Schedule Trigger uses `0 8 * * 1-5`. Change either setting if you need a different schedule. Publish or activate the main workflow (depending on your n8n version) to enable automatic execution.
 
-To use another contact source, update the API endpoint and preparation node to map the response to `id`, `name`, `email` and `company`. Check the validation rules and supply an expected CSV with those columns.
+To use another contact source, update the API endpoint and **Normalize API Contacts** node to map the response to `id`, `name`, `email` and `company`. Check the validation rules and supply an expected CSV with those columns.
 
 Keep credentials, generated reports and locally configured workflow exports outside the public repository.

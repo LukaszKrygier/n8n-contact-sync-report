@@ -68,7 +68,7 @@
         112
       ],
       "id": "08aa8ee0-a0ca-42b5-908f-53b4753314c8",
-      "name": "Prepare API Contacs"
+      "name": "Normalize API Contacts"
     },
     {
       "parameters": {
@@ -680,14 +680,14 @@
       "main": [
         [
           {
-            "node": "Prepare API Contacs",
+            "node": "Normalize API Contacts",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Prepare API Contacs": {
+    "Normalize API Contacts": {
       "main": [
         [
           {

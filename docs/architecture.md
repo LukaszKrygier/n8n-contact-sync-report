@@ -4,7 +4,7 @@ Both the manual trigger and schedule trigger start three paths: fetching API con
 
 ## Validation
 
-The default source is the JSONPlaceholder `/users` endpoint. The workflow maps the response to four fields: numeric `id`, `name`, `email` and `company` (from `company.name`).
+The default source is the JSONPlaceholder `/users` endpoint. **Normalize API Contacts** maps the response to four fields: numeric `id`, `name`, `email` and `company` (from `company.name`).
 
 Validation checks for a non-empty numeric ID, a non-empty name and company, and an email matching a basic regular expression. It trims strings for these checks. Rejected contacts are marked as `invalid` with a reason and are not written to PostgreSQL.
 

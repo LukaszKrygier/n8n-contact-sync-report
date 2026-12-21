@@ -24,7 +24,7 @@ n8n, REST API, JavaScript, JSON, CSV, PostgreSQL, Docker and Telegram Bot API.
 
 ## Getting started
 
-1. Set up n8n and create the PostgreSQL database using [schema.sql](database/schema.sql).
+1. Set up n8n, create the PostgreSQL database `contact_sync`, then run [schema.sql](database/schema.sql) to create the `contacts` table in that database.
 2. Place the [expected contacts CSV](data/expected_contacts.csv) in the configured input directory and provide a writable report directory.
 3. Import the [main workflow](workflows/p01-contact-sync.json) and [Global Error Handler](workflows/global-error-handler.json).
 4. Configure the PostgreSQL and Telegram credentials and register the error handler.
@@ -32,16 +32,32 @@ n8n, REST API, JavaScript, JSON, CSV, PostgreSQL, Docker and Telegram Bot API.
 
 Follow the [setup instructions](docs/setup.md) for the required paths, permissions and credential configuration.
 
-The included workflows are inactive on import, without credential bindings. They use the public JSONPlaceholder users API and example contact data. To use your own API, adjust the endpoint, field mapping and validation rules to match its response, and supply your own expected CSV.
+The included workflows are inactive on import, without credential bindings. They use the public JSONPlaceholder users API and example contact data. To use your own API, adjust the endpoint, field mapping in **Normalize API Contacts** and validation rules to match its response, and supply your own expected CSV.
 
 ## Example output
 
 The [example discrepancy report](examples/contact_differences.csv) shows seven contacts missing from the expected CSV and one contact missing from the valid API results.
 
-The execution summary counts changes detected before the database write. These counts describe the data comparison, not the number of SQL statements executed.
+On a successful repeat run with 10 valid, unchanged contacts and no rejected records, the execution summary looks like this:
+
+```json
+{
+  "inserted": 0,
+  "updated": 0,
+  "unchanged": 10,
+  "total_checked": 10,
+  "rejected": 0
+}
+```
+
+The summary counts data changes detected before the database write, not the number of SQL operations performed. All 10 valid contacts still pass through UPSERT.
 
 ## Documentation
 
 - [Setup and configuration](docs/setup.md)
 - [Workflow architecture and limitations](docs/architecture.md)
 - [Testing and verification](docs/testing.md)
+
+## Licence
+
+Released under the [MIT Licence](LICENSE).
